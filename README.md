@@ -5,6 +5,12 @@
 > 插件页显示名：**P3R 风格主题**；包名（安装 id）仍是 `dsh-p3r-ui`。
 > 要改代码、要交接 → 先看 **[HANDOVER.md](./HANDOVER.md)**（结构、数值、流程、20+ 条踩坑记录）。
 
+## 预览
+
+![P3R 风格主题](./dev/cover/cover-16x9.png)
+
+<sub>竖屏与方图版本见 `dev/cover/`。</sub>
+
 ## 开场动画
 
 主题开启时，**每次启动 DSH / 页面加载**都会先播放开场：全屏视频 + 右侧极简排版（`DEEPSEEK HARNESS ×` / `PERSONA 3` / `RELOAD` / 跳过提示 / © ATLUS © SEGA）。**不加深背景、不加线条**，白字直接贴在视频上。

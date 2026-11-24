@@ -1,0 +1,11 @@
+# npm / pnpm
+node_modules/
+*.tgz
+*.zip
+
+# build output
+dist/
+
+# local capture + host-source dumps (hundreds of MB, not needed to run)
+dev/shots/
+dev/ref/

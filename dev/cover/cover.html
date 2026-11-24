@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P3R 风格主题 · B站封面</title>
+<style>
+  @font-face {
+    font-family: "P3R Archivo Black";
+    src: url("../demo/fonts/P3R-Archivo.woff2") format("woff2");
+    font-weight: 900;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "P3R Inter";
+    src: url("../demo/fonts/P3R-Inter.woff2") format("woff2");
+    font-weight: 400 500;
+    font-display: block;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 900px; overflow: hidden; background: #030916; }
+  body { font-family: "P3R Inter", "Microsoft YaHei", sans-serif; color: #fff; }
+  .bg {
+    position: absolute;
+    inset: 0;
+    background: url("../demo/entry-4.0.jpg") 28% center / cover no-repeat;
+  }
+  .bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(3, 9, 22, .06) 0%, rgba(3, 9, 22, .20) 42%, rgba(3, 9, 22, .78) 68%, #030916 100%),
+      linear-gradient(0deg, rgba(3, 9, 22, .72) 0%, rgba(3, 9, 22, 0) 34%),
+      radial-gradient(80% 80% at 74% 46%, rgba(30, 120, 255, .18), transparent 70%);
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 160px 40px rgba(2, 6, 16, .55);
+  }
+  .brand {
+    position: absolute;
+    left: 66px;
+    top: 52px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    filter: drop-shadow(0 0 12px rgba(80, 200, 255, .55));
+  }
+  .brand .en {
+    font-family: "P3R Archivo Black", sans-serif;
+    font-size: 15px;
+    letter-spacing: .10em;
+    color: #fff;
+  }
+  .brand .cn {
+    margin-top: 3px;
+    font-family: "P3R Inter", sans-serif;
+    font-size: 10px;
+    letter-spacing: .30em;
+    color: rgba(180, 230, 255, .7);
+  }
+  .badge {
+    position: absolute;
+    right: 66px;
+    top: 58px;
+    padding: 9px 14px;
+    border: 1px solid rgba(120, 220, 255, .55);
+    background: rgba(5, 28, 58, .45);
+    color: #8ee8ff;
+    font-size: 11px;
+    letter-spacing: .22em;
+    clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%);
+  }
+  .title-block {
+    position: absolute;
+    right: 66px;
+    top: 226px;
+    width: 610px;
+    text-align: left;
+  }
+  .kicker {
+    font-family: "P3R Inter", sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: .40em;
+    color: #7ce2ff;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .p3r {
+    position: relative;
+    display: inline-block;
+    font-family: "P3R Archivo Black", "Arial Black", sans-serif;
+    font-size: 186px;
+    line-height: .78;
+    letter-spacing: -.035em;
+    white-space: nowrap;
+  }
+  .p3r .outline {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255, 255, 255, .92);
+    text-shadow: 0 0 26px rgba(120, 220, 255, .22);
+  }
+  .p3r .fill {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: #fff;
+    clip-path: polygon(0 0, 60% 0, 45.5% 100%, 0 100%);
+    text-shadow: 0 6px 26px rgba(0, 0, 0, .35);
+  }
+  .p3r .edge {
+    position: absolute;
+    top: -4%;
+    left: 55.5%;
+    width: 3px;
+    height: 108%;
+    background: linear-gradient(180deg, transparent, #fff 18%, #bfefff 55%, transparent);
+    transform: skewX(-12deg);
+    box-shadow: 0 0 16px rgba(180, 240, 255, .65);
+  }
+  .cn-title {
+    margin-top: 10px;
+    font-family: "Microsoft YaHei", "Source Han Sans SC", "PingFang SC", sans-serif;
+    font-size: 86px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: #fff;
+    text-shadow: 0 4px 28px rgba(0, 0, 0, .42);
+    white-space: nowrap;
+  }
+  .cn-title small {
+    display: block;
+    margin-top: 12px;
+    font-family: "P3R Inter", "Microsoft YaHei", sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: .26em;
+    color: rgba(190, 238, 255, .82);
+    text-shadow: none;
+  }
+  .rule {
+    width: 560px;
+    height: 1px;
+    margin: 26px 0 18px;
+    background: linear-gradient(90deg, #2fd3ff, rgba(47, 211, 255, .12));
+  }
+  .sub {
+    font-family: "P3R Inter", "Microsoft YaHei", sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: .14em;
+    color: #eaf9ff;
+  }
+  .sub .dot {
+    color: #2fd3ff;
+    margin: 0 10px;
+  }
+  .hint {
+    margin-top: 12px;
+    font-size: 13px;
+    letter-spacing: .18em;
+    color: rgba(190, 230, 255, .62);
+  }
+  .bottom {
+    position: absolute;
+    left: 66px;
+    right: 66px;
+    bottom: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: "P3R Inter", sans-serif;
+    font-size: 11px;
+    letter-spacing: .22em;
+    color: rgba(190, 232, 255, .62);
+    text-transform: uppercase;
+  }
+  .bottom b { color: #7ce2ff; font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="vignette"></div>
+
+  <div class="brand">
+    <img src="../../assets/brand-p3.webp" alt="">
+    <div>
+      <div class="en">PERSONA 3 RELOAD</div>
+      <div class="cn">DSH CLIENT SKIN</div>
+    </div>
+  </div>
+
+  <div class="badge">ENTRY ANIMATION · V1.2.8</div>
+
+  <div class="title-block">
+    <div class="kicker">DEEPSEEK HARNESS × PERSONA 3 RELOAD</div>
+    <div class="p3r">
+      <span class="outline">P3R</span>
+      <span class="fill">P3R</span>
+      <span class="edge"></span>
+    </div>
+    <div class="cn-title">
+      风格主题
+      <small>蓝黑工作区 · P3R 对话板 · 海面水波</small>
+    </div>
+    <div class="rule"></div>
+    <div class="sub">开场动画<span class="dot">/</span>每次启动播放</div>
+    <div class="hint">点击任意处 / 按普通键跳过 · CLICK TO SKIP</div>
+  </div>
+
+  <div class="bottom">
+    <div>DEEPSEEK HARNESS UI SKIN <b>·</b> P3R STYLE</div>
+    <div>OPENING SEQUENCE <b>·</b> PERSONA 3 RELOAD</div>
+  </div>
+</body>
+</html>

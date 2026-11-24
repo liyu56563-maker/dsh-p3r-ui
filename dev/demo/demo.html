@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P3R 风格主题 · 功能演示</title>
+<link rel=preload href=fonts/P3R-Archivo.woff2 as=font type=font/woff2 crossorigin>
+<link rel=preload href=fonts/P3R-Inter.woff2 as=font type=font/woff2 crossorigin>
+<style>
+  @font-face {
+    font-family: "P3R Archivo Black";
+    src: url("fonts/P3R-Archivo.woff2") format("woff2");
+    font-weight: 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "P3R Inter";
+    src: url("fonts/P3R-Inter.woff2") format("woff2");
+    font-weight: 400 500;
+    font-style: normal;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #040a18; }
+  body { font-family: "P3R Inter", "Segoe UI", sans-serif; color: #fff; }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    background: #040a18;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+  }
+  .scene.on { display: block; }
+  .grain {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    opacity: .10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+  #fader {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: #030814;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #fader.flash { animation: faderFlash .38s ease-out; }
+  @keyframes faderFlash { 0% { opacity: .85; } 100% { opacity: 0; } }
+  .vignette {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 39;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(2, 6, 18, .55) 100%);
+  }
+
+  /* ------------------------------------------------ title card */
+  #scene-title {
+    background:
+      radial-gradient(80% 70% at 72% 38%, rgba(30, 130, 255, .38), rgba(4, 10, 26, 0) 65%),
+      linear-gradient(135deg, #06132f 0%, #0a2a5e 48%, #041025 100%);
+  }
+  #scene-title::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(120, 200, 255, .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120, 200, 255, .07) 1px, transparent 1px);
+    background-size: 78px 78px;
+    mask-image: radial-gradient(70% 70% at 50% 50%, #000 20%, transparent 78%);
+  }
+  .brand {
+    position: absolute;
+    left: 92px;
+    top: 70px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .brand img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(70, 190, 255, .55)); }
+  .brand .en {
+    font-family: "P3R Inter", sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .32em;
+    color: #9fd8ff;
+    text-transform: uppercase;
+  }
+  .brand .cn {
+    margin-top: 4px;
+    font-size: 13px;
+    letter-spacing: .36em;
+    color: rgba(220, 245, 255, .62);
+  }
+  .title-main {
+    position: absolute;
+    left: 92px;
+    bottom: 168px;
+  }
+  .title-main .small {
+    font-family: "P3R Inter", sans-serif;
+    font-size: 18px;
+    letter-spacing: .5em;
+    color: #66d8ff;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .title-main h1 {
+    margin: 0;
+    font-family: "P3R Archivo Black", "Arial Black", sans-serif;
+    font-size: 116px;
+    line-height: .86;
+    letter-spacing: -.03em;
+    text-shadow: 0 0 60px rgba(40, 140, 255, .35);
+  }
+  .title-main h1 span { color: #fff; }
+  .title-main .sub {
+    margin-top: 26px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: rgba(210, 240, 255, .75);
+    letter-spacing: .12em;
+  }
+  .title-main .tag {
+    display: inline-block;
+    margin-top: 30px;
+    padding: 8px 16px;
+    border: 1px solid rgba(90, 205, 255, .55);
+    color: #8ee6ff;
+    font-size: 12px;
+    letter-spacing: .24em;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+    background: rgba(13, 60, 120, .45);
+  }
+  .title-side {
+    position: absolute;
+    right: 92px;
+    bottom: 178px;
+    text-align: right;
+    font-family: "P3R Archivo Black", sans-serif;
+    font-size: 150px;
+    line-height: .8;
+    color: rgba(120, 220, 255, .12);
+    letter-spacing: -.04em;
+  }
+  .title-line {
+    position: absolute;
+    left: 92px;
+    right: 92px;
+    bottom: 110px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(90, 210, 255, .7), rgba(90, 210, 255, .06));
+  }
+
+  /* ------------------------------------------------ entry */
+  #scene-entry { background: #03050e; }
+  .entry-bg {
+    position: absolute;
+    inset: 0;
+    background: url(entry-4.0.jpg) center center / cover no-repeat;
+    animation: entryZoom 7s ease-out forwards;
+  }
+  @keyframes entryZoom {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.02); }
+  }
+  .entry-type {
+    position: absolute;
+    z-index: 3;
+    top: 56%;
+    right: clamp(28px, 6vw, 118px);
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1vh;
+    max-width: 72vw;
+    text-align: right;
+    opacity: 0;
+  }
+  #scene-entry.run .entry-type { animation: entryText .7s ease .65s forwards; }
+  @keyframes entryText {
+    from { opacity: 0; transform: translateY(-50%) translateX(18px); }
+    to { opacity: 1; transform: translateY(-50%) translateX(0); }
+  }
+  .entry-sub {
+    font-family: "P3R Inter", sans-serif;
+    font-size: 28.8px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  }
+  .entry-title {
+    position: relative;
+    display: block;
+    font-family: "P3R Archivo Black", "Arial Black", sans-serif;
+    font-size: min(10vh, 6.6vw);
+    line-height: .88;
+    letter-spacing: -.03em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .entry-title .base {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #fff;
+    text-shadow: none;
+  }
+  .entry-title .fill {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: #fff;
+    clip-path: polygon(-40% 0%, -40% 0%, -58% 100%, -58% 100%);
+    text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  }
+  #scene-entry.run .entry-title .fill { animation: titleFill 2s linear 1.2s 1 forwards; }
+  @keyframes titleFill {
+    from { clip-path: polygon(-40% 0%, -40% 0%, -58% 100%, -58% 100%); }
+    to { clip-path: polygon(-40% 0%, 140% 0%, 122% 100%, -40% 100%); }
+  }
+  .entry-hint {
+    margin-top: 9px;
+    font-family: "P3R Inter", sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: .16em;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  }
+  .entry-credit {
+    font-family: "P3R Inter", sans-serif;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, .78);
+    text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  }
+  .entry-caption {
+    position: absolute;
+    left: 54px;
+    bottom: 46px;
+    z-index: 4;
+    font-family: "P3R Inter", sans-serif;
+    font-size: 14px;
+    letter-spacing: .12em;
+    color: rgba(220, 245, 255, .82);
+    padding: 10px 16px;
+    border-left: 2px solid #2fd3ff;
+    background: linear-gradient(90deg, rgba(4, 18, 40, .75), rgba(4, 18, 40, 0));
+  }
+
+  /* ------------------------------------------------ main ui */
+  #scene-ui { background: #061022; }
+  .ui-shot {
+    position: absolute;
+    inset: 0;
+    background: url("../../dev/shots/431-nofig-final.png") center top / cover no-repeat;
+    animation: uiDrift 8s ease-out forwards;
+  }
+  @keyframes uiDrift {
+    from { transform: scale(1.0); }
+    to { transform: scale(1.02); }
+  }
+  .ui-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 10, 26, .55), transparent 32%),
+      linear-gradient(0deg, rgba(4, 10, 26, .55), transparent 28%);
+  }
+  .ui-kicker {
+    position: absolute;
+    left: 88px;
+    top: 86px;
+    font-family: "P3R Inter", sans-serif;
+    font-size: 13px;
+    letter-spacing: .28em;
+    color: #73ddff;
+    text-transform: uppercase;
+  }
+  .ui-title {
+    position: absolute;
+    left: 88px;
+    top: 116px;
+    font-family: "P3R Archivo Black", "Arial Black", sans-serif;
+    font-size: 42px;
+    line-height: 1;
+    letter-spacing: -.02em;
+    text-shadow: 0 6px 30px rgba(0, 0, 0, .5);
+  }
+  .ui-features {
+    position: absolute;
+    right: 88px;
+    top: 128px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .ui-features .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: rgba(4, 18, 40, .62);
+    border: 1px solid rgba(90, 205, 255, .32);
+    border-right: 3px solid #2fd3ff;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    font-size: 14px;
+    color: #e8f8ff;
+    letter-spacing: .06em;
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  #scene-ui.on .ui-features .row { animation: featIn .55s ease forwards; }
+  #scene-ui.on .ui-features .row:nth-child(1) { animation-delay: .45s; }
+  #scene-ui.on .ui-features .row:nth-child(2) { animation-delay: .7s; }
+  #scene-ui.on .ui-features .row:nth-child(3) { animation-delay: .95s; }
+  #scene-ui.on .ui-features .row:nth-child(4) { animation-delay: 1.2s; }
+  @keyframes featIn {
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .ui-features .row b {
+    color: #2fd3ff;
+    font-weight: 500;
+    margin-right: 4px;
+  }
+
+  /* ------------------------------------------------ composer */
+  #scene-composer {
+    background:
+      radial-gradient(80% 70% at 50% 40%, rgba(25, 95, 190, .34), rgba(3, 8, 20, 0) 70%),
+      #050d1e;
+  }
+  .composer-wrap {
+    position: absolute;
+    left: 80px;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-42%) scale(1.02);
+    animation: composerIn 1.2s cubic-bezier(.2, .8, .2, 1) forwards;
+  }
+  @keyframes composerIn {
+    from { opacity: 0; transform: translateY(-38%) scale(1.06); }
+    to { opacity: 1; transform: translateY(-42%) scale(1.02); }
+  }
+  .composer-wrap img {
+    width: 100%;
+    display: block;
+    border-radius: 14px;
+    filter: drop-shadow(0 24px 60px rgba(0, 0, 0, .55));
+  }
+  .composer-head {
+    text-align: center;
+    margin-bottom: 28px;
+    font-family: "P3R Archivo Black", sans-serif;
+    font-size: 38px;
+    letter-spacing: -.02em;
+  }
+  .composer-head span { color: #2fd3ff; }
+  .composer-note {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 30px;
+    font-size: 14px;
+    color: rgba(210, 240, 255, .75);
+    letter-spacing: .08em;
+  }
+  .composer-note i {
+    font-style: normal;
+    color: #2fd3ff;
+    margin-right: 6px;
+  }
+
+  /* ------------------------------------------------ end */
+  #scene-end {
+    background:
+      radial-gradient(70% 70% at 50% 40%, rgba(25, 110, 230, .35), rgba(3, 8, 20, 0) 70%),
+      linear-gradient(135deg, #061430, #041025);
+  }
+  .end-inner {
+    position: absolute;
+    left: 96px;
+    right: 96px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .end-kicker {
+    font-size: 13px;
+    letter-spacing: .3em;
+    color: #73ddff;
+    text-transform: uppercase;
+  }
+  .end-title {
+    marginTop: 14px;
+    margin: 14px 0 0;
+    font-family: "P3R Archivo Black", "Arial Black", sans-serif;
+    font-size: 92px;
+    line-height: .9;
+    letter-spacing: -.03em;
+  }
+  .end-sub {
+    margin-top: 18px;
+    font-size: 18px;
+    letter-spacing: .14em;
+    color: rgba(215, 242, 255, .8);
+  }
+  .end-features {
+    display: flex;
+    gap: 16px;
+    margin-top: 42px;
+    flex-wrap: wrap;
+  }
+  .end-features span {
+    padding: 10px 16px;
+    border: 1px solid rgba(90, 205, 255, .4);
+    background: rgba(10, 40, 85, .45);
+    font-size: 13px;
+    letter-spacing: .08em;
+    color: #dff7ff;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  }
+  .end-meta {
+    position: absolute;
+    right: 96px;
+    bottom: 80px;
+    text-align: right;
+    font-size: 13px;
+    letter-spacing: .16em;
+    color: rgba(180, 225, 255, .7);
+    line-height: 2;
+  }
+  .end-meta b { color: #2fd3ff; font-weight: 500; }
+
+  .fade-in { animation: fadeIn .8s ease forwards; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- title card -->
+  <section class="scene" id="scene-title">
+    <div class="brand">
+      <img src="../../assets/brand-p3.webp" alt="">
+      <div>
+        <div class="en">Persona 3 Reload</div>
+        <div class="cn">DSH CLIENT SKIN</div>
+      </div>
+    </div>
+    <div class="title-main">
+      <div class="small">A Persona 3 Reload UI Skin</div>
+      <h1>P3R<br><span>风格主题</span></h1>
+      <div class="sub">把 DeepSeek Harness 换成 P3R 的蓝黑界面<br>开场动画 · 玻璃工作区 · 海面 · P3R 对话板</div>
+      <div class="tag">v1.2.7 · 安装 id dsh-p3r-ui</div>
+    </div>
+    <div class="title-side">P3R<br>RELOAD</div>
+    <div class="title-line"></div>
+  </section>
+
+  <!-- entry animation -->
+  <section class="scene" id="scene-entry">
+    <div class="entry-bg"></div>
+    <div class="entry-type">
+      <span class="entry-sub">DEEPSEEK HARNESS ×</span>
+      <strong class="entry-title">
+        <span class="base">PERSONA 3<br>RELOAD</span>
+        <span class="fill">PERSONA 3<br>RELOAD</span>
+      </strong>
+      <span class="entry-hint">CLICK ANYWHERE TO SKIP</span>
+      <small class="entry-credit">© ATLUS. © SEGA. All rights reserved.</small>
+    </div>
+    <div class="entry-caption">开场动画 · 每次启动自动播放 · 点击任意处 / 按普通键跳过</div>
+  </section>
+
+  <!-- main ui -->
+  <section class="scene" id="scene-ui">
+    <div class="ui-shot"></div>
+    <div class="ui-shade"></div>
+    <div class="ui-kicker">Themed Workspace</div>
+    <div class="ui-title">P3R 蓝黑工作区</div>
+    <div class="ui-features">
+      <div class="row"><b>01</b> 磨砂玻璃工作区 + 蓝色渐变</div>
+      <div class="row"><b>02</b> 底部海面水波（46s 漂移）</div>
+      <div class="row"><b>03</b> 选中会话的斜切色块</div>
+      <div class="row"><b>04</b> 顶栏按钮跟随主题</div>
+    </div>
+  </section>
+
+  <!-- composer -->
+  <section class="scene" id="scene-composer">
+    <div class="composer-wrap">
+      <div class="composer-head">P3R <span>对话板</span> 输入框</div>
+      <img src="../../dev/shots/421-composer.png" alt="">
+      <div class="composer-note">
+        <span><i>◆</i>斜升顶边</span>
+        <span><i>◆</i>蓝色边框</span>
+        <span><i>◆</i>青色底边</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- end -->
+  <section class="scene" id="scene-end">
+    <div class="end-inner">
+      <div class="end-kicker">DeepSeek Harness · Client Plugin</div>
+      <h2 class="end-title">P3R 风格主题</h2>
+      <div class="end-sub">Blue-black workspace · P3R dialogue plate · Entry animation</div>
+      <div class="end-features">
+        <span>开场动画</span>
+        <span>全盘换色</span>
+        <span>玻璃工作区</span>
+        <span>海面水波</span>
+        <span>P3R 对话板</span>
+        <span>主题化顶栏</span>
+      </div>
+    </div>
+    <div class="end-meta">
+      <div>安装 id <b>dsh-p3r-ui</b></div>
+      <div>v1.2.7 · Persona 3 Reload UI Skin</div>
+    </div>
+  </section>
+
+  <div id="fader"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<script>
+  const scenes = ['title', 'entry', 'ui', 'composer', 'end']
+  const timings = [0, 2600, 9200, 15200, 18600]
+  let started = false
+
+  const fader = document.getElementById('fader')
+  function show(name, flash = false) {
+    if (flash) {
+      fader.classList.remove('flash')
+      void fader.offsetWidth
+      fader.classList.add('flash')
+    }
+    for (const s of scenes) {
+      document.getElementById('scene-' + s).classList.toggle('on', s === name)
+    }
+  }
+
+  function timeline() {
+    if (started) return
+    started = true
+    show('title')
+    setTimeout(() => {
+      show('entry', true)
+      const entry = document.getElementById('scene-entry')
+      entry.classList.add('run')
+    }, timings[1])
+    setTimeout(() => {
+      show('ui', true)
+    }, timings[2])
+    setTimeout(() => show('composer', true), timings[3])
+    setTimeout(() => show('end', true), timings[4])
+  }
+
+  // start after the page has painted; CDP recording begins around here
+  setTimeout(timeline, 700)
+</script>
+</body>
+</html>

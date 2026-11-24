@@ -1,0 +1,40 @@
+{
+  "name": "dsh-p3r-ui",
+  "version": "1.2.9",
+  "description": "P3R style theme - a Persona 3 Reload blue/black theme for the DSH Web UI: sea backdrop, frosted sidebar, moon phases, P3R dialogue-plate composer and a sidebar launch toggle.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "./lib/index.js",
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/client.js"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "font-licenses/*.txt"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+    }
+  }
+}
+
+

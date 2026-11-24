@@ -1,0 +1,123 @@
+/* --- entry animation: P3R title card ---------------------------------------
+ * Full-bleed intro; flat type on the right, directly over the clip (no scrim,
+ * no rules, no light bars). The blue-white effect is a hard-edged cyan block
+ * travelling through the title glyphs: a cyan copy of the title is revealed by
+ * a moving mask, so the colour moves as a solid block instead of a soft shine.
+ * Click anywhere / any plain key skips; the clip auto-fades on its own.
+ */
+.p3r-entry {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  cursor: pointer;
+  background:
+    radial-gradient(80% 60% at 64% 42%, rgba(25, 185, 230, .24), rgba(3, 5, 14, 0) 70%),
+    linear-gradient(180deg, #071230 0%, #050b22 55%, #03050e 100%);
+}
+.p3r-entry-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #03050e;
+  pointer-events: none;
+  animation: p3r-entry-videofade .7s ease forwards;
+}
+.p3r-entry-type {
+  position: absolute;
+  z-index: 3;
+  top: 56%;
+  right: clamp(28px, 6vw, 118px);
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1vh;
+  max-width: min(72vw, 820px);
+  text-align: right;
+  opacity: 0;
+  animation: p3r-entry-text .7s ease .35s forwards;
+}
+.p3r-entry-subtitle {
+  font-family: "P3R Inter", Inter, "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(12px, 3.2vh, 46px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: .02em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  text-transform: uppercase;
+}
+.p3r-entry-title {
+  position: relative;
+  display: block;
+  font-family: "P3R Archivo Black", "Archivo Black", "Helvetica Now Black", "Arial Black", sans-serif;
+  font-size: min(10vh, 6.6vw);
+  font-weight: 900;
+  line-height: .88;
+  letter-spacing: -.03em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  text-transform: uppercase;
+  text-align: right;
+}
+/* white-outline text first: the base copy is hollow, then a single white
+   diagonal wipe fills it in 2s and leaves it fully white. One pass only. */
+.p3r-entry-title-base {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #ffffff;
+  text-shadow: none;
+}
+.p3r-entry-title-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  color: #ffffff;
+  clip-path: polygon(-40% 0%, -40% 0%, -58% 100%, -58% 100%);
+}
+.p3r-entry.is-started .p3r-entry-title-fill {
+  animation: p3r-title-fill 2s linear 1.2s 1 forwards;
+}
+.p3r-entry-hint {
+  margin-top: .9vh;
+  font-family: "P3R Inter", Inter, sans-serif;
+  font-size: clamp(9px, 1.5vh, 20px);
+  font-weight: 500;
+  letter-spacing: .16em;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+  text-transform: uppercase;
+}
+.p3r-entry-credit {
+  font-family: "P3R Inter", Inter, sans-serif;
+  font-size: clamp(9px, 1.5vh, 20px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, .78);
+  text-shadow: 0 1px 3px rgba(3, 8, 26, .38);
+}
+@keyframes p3r-entry-videofade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes p3r-entry-text {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes p3r-title-fill {
+  from { clip-path: polygon(-40% 0%, -40% 0%, -58% 100%, -58% 100%); }
+  to { clip-path: polygon(-40% 0%, 140% 0%, 122% 100%, -40% 100%); }
+}
+.p3r-entry.is-out {
+  opacity: 0;
+  transition: opacity .55s ease;
+}
+

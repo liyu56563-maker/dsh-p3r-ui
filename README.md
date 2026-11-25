@@ -4,6 +4,7 @@
 
 > 插件页显示名：**P3R 风格主题**；包名（安装 id）仍是 `dsh-p3r-ui`。
 > 要改代码、要交接 → 先看 **[HANDOVER.md](./HANDOVER.md)**（结构、数值、流程、20+ 条踩坑记录）。
+> 只改外观 → 看 **[UI-HANDOVER.md](./UI-HANDOVER.md)**（调色板、CSS 地图、改哪个数值）。
 
 ## 预览
 

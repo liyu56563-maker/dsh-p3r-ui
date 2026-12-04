@@ -2,7 +2,7 @@
 
 > 一份可以直接照着改的交接：现状、结构、数值、流程、以及 20 多条踩过的坑。
 > 只关心**外观/样式**、想接着做视觉 → 看 **[UI-HANDOVER.md](./UI-HANDOVER.md)**（调色板、CSS 15 段地图、改哪个值）。
-> 最后更新：2026-11-21（皮肤崩溃事故修复后）。
+> 最后更新：2026-11-25（音乐浮窗已移除，版本回到 1.2.9）。
 
 ---
 
@@ -56,7 +56,7 @@ dsh-p3r-ui/
   icon.svg             插件图标
   font-licenses/       Archivo Black / Inter 的 OFL 授权文本（字体以 base64 内嵌在 client.js）
   assets/              素材（水波、壁纸、月相来源等）
-  dev/                 自动化脚本：shot/crop/click/focus/tickle-profile/asar.mjs，以及 load-check.mjs（加载自检）
+  dev/                 自动化脚本：shot/crop/click/focus/tickle-profile/asar.mjs，以及 load-check.mjs（加载自检）、make-test-tone.mjs（自检用合成音）
   ../p3r-skin-screenshots/   验收截图
 ```
 
@@ -93,7 +93,6 @@ dsh-p3r-ui/
 
 `localStorage['dsh-p3r-ui']` = `'on' | 'off'`（默认 on）。关闭时 `SkinDecor` 返回 null、token 层撤掉，但**样式表仍在**——所以关掉后界面会回到宿主配色而不是完全没样式。
 
----
 
 ## 5. 关键数值（改一处全生效）
 
@@ -262,6 +261,15 @@ AppFrame 是 `#root > div > div.frame` 的孙节点，`#root > [class*="_frame"]
 ### 8.22 输入框板框别用 `clip-path` 裁卡片
 卡片里有 `data-composer-overlay` 锚定的下拉，给卡片加 `clip-path` 会把它们一起裁掉。板框画在 `::before` 上、只裁伪元素；卡片本身保持透明 + `isolation: isolate`，内容才不会被盖住。
 
+### 8.23 ★ 弯月别用 CSS inset 阴影画
+`border-radius: 50%` + `box-shadow: inset -5.5px 0 0 0 cyan` 在这套皮肤里画出来的是**一个硬边的 ">" 箭头**，不是月牙（播放器封面 34px、竖条 20px 都中过）。改用 SVG：`M12 2 C 4.6 4.4, 4.6 19.6, 12 22 C 9.4 19, 9.4 5, 12 2 Z` + `fill: currentColor`，缩放不变形。
+
+### 8.24 ★ SVG `mask` 引用失效 = 元素直接不渲染
+先试过 `<mask id="p3r-moon-cut">` + `mask="url(#...)"` 做弯月，结果元素**整个消失**（引用解析不了就不画，也没有报错）。真要抠洞用 path 的 `fill-rule` 或老老实实画路径，别赌 mask。
+
+### 8.25 ★ 桌面端 `Ctrl+R` 不会重载页面
+`dev/focus.ps1 -Keys "^r"` 在这个桌面客户端里**观察不到页面重载**（开场动画不播、mount 副作用不重跑）；客户端改动实际是靠 HMR 重新 `apply` 生效的。所以凡是"只在 mount 时拉一次"的数据都必须带手动刷新——音乐库的 ↻ 就是这么来的。
+
 
 ---
 
@@ -292,6 +300,7 @@ AppFrame 是 `#root > div > div.frame` 的孙节点，`#root > [class*="_frame"]
 
 ## 11. 最近一次改动（本会话）
 
+- **音乐浮窗（1.3.0）已移除**：client.js 的样式段、组件、`shell.overlay` 第二次注册、宿主 `/p3r-music` 路由、`assets/music` 全部删除，版本回到 1.2.9。
 - **1.2.9 聊天图片 100%**：壁纸层在 `z-index:20` 的 overlay 里，会给所有消息图片盖 22% 的蓝。`useOcclusionWatcher` 现在每 400ms 找 `[data-slot="conversation.chat.flow"] img`（≥64×64），按视口百分比生成一张带透明洞的 SVG mask，写入 `--p3r-art-mask` 并给 `<html>` 加 `.p3r-art-mask`；`p3r-decor-makoto` 用该 mask 后，图片处壁纸完全挖空，图片本身保持 100% 不透明，其余区域壁纸不变。SVG mask 里保留了左侧/底部渐隐。
 - **1.2.8 遮挡过渡**：`--p3r-occ` / `--p3r-art` 用 `@property` 注册为 `<number>`，`html` 上做 `.32s / .46s` 过渡；切换对话或上拉输入框时玻璃/壁纸不再瞬间跳变。同时收窄范围（底部玻璃 `.38 + .42*occ`，输入框 `.48 + .36*occ` / `.54 + .34*occ`，fresh 壁纸 1.3→1.16、遮挡斜率 .42→.3），变化更不显眼。
 - **1.2.7 移除切换碎片**：按用户要求删掉对话区玻璃碎裂转场——删除 `useSessionShard`、`.p3r-swap` 样式与 `SkinDecor` 的调用，会话切换恢复为无覆盖动画；开场字体动画不变。

@@ -2,7 +2,7 @@
 
 > 这份只管「长得怎么样」：调色板、玻璃、海面、切角、月相、选中色块、开场动画。
 > 插件怎么装、slot 怎么注册、locale/存储怎么跑 —— 不看这份，去看 [HANDOVER.md](./HANDOVER.md)。
-> 最后更新：2026-11-25（v1.2.9）。
+> 最后更新：2026-11-25（v1.2.9：音乐浮窗已移除）。
 
 ---
 
@@ -124,7 +124,6 @@ P（原始色）──► TOKENS（宿主语义别名）──► CSS 里的 var
 `p3r-sea-drift 46s` · `p3r-sweep-run .95s` · `p3r-entry-text .7s @.65s` · `p3r-title-fill 2s @1.2s` · `p3r-nav-breathe 3.4s` · `p3r-breathe-glow 3.6s` · `p3r-moon-cycle 3s` · `p3r-slab-*` 见上。
 
 ### 自适应浓淡
-
 `useOcclusionWatcher` 每 400ms 写两个变量：
 
 - `--p3r-occ`（0–1）：正文尾部压到输入框的程度 → 玻璃/底栏不透明度用 `calc(.38 + .42 * var(--p3r-occ,0))` 这类插值；
